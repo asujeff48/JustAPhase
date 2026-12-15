@@ -49,9 +49,13 @@ function paintSurface(
   for (const mare of MARIA) {
     const mx = cx + mare.x * radius
     const my = cy - mare.y * radius
-    const shade = ctx.createRadialGradient(mx, my, radius * 0.02, mx, my, Math.max(mare.rx, mare.ry) * radius)
-    shade.addColorStop(0, lit ? 'rgba(78, 70, 56, 0.55)' : 'rgba(8, 12, 20, 0.7)')
-    shade.addColorStop(1, lit ? 'rgba(78, 70, 56, 0)' : 'rgba(8, 12, 20, 0)')
+    const reach = Math.max(mare.rx, mare.ry) * radius
+    const shade = ctx.createRadialGradient(mx, my, reach * 0.55, mx, my, reach)
+    const body = lit ? 'rgba(86, 76, 62, 0.62)' : 'rgba(8, 12, 20, 0.55)'
+    const edge = lit ? 'rgba(86, 76, 62, 0)' : 'rgba(8, 12, 20, 0)'
+    shade.addColorStop(0, body)
+    shade.addColorStop(0.72, body)
+    shade.addColorStop(1, edge)
     ctx.beginPath()
     ctx.ellipse(mx, my, mare.rx * radius, mare.ry * radius, mare.rot ?? 0, 0, Math.PI * 2)
     ctx.fillStyle = shade
@@ -63,15 +67,15 @@ function paintSurface(
     const y = cy - crater.y * radius
     const r = crater.r * radius
     ctx.beginPath()
-    ctx.arc(x + shadowDir * r * 0.28 * relief, y, r * 0.92, 0, Math.PI * 2)
-    ctx.fillStyle = lit ? 'rgba(60, 54, 44, 0.35)' : 'rgba(8, 10, 16, 0.45)'
+    ctx.arc(x + shadowDir * r * 0.22 * relief, y + r * 0.08 * relief, r * 0.86, 0, Math.PI * 2)
+    ctx.fillStyle = lit ? 'rgba(48, 42, 34, 0.72)' : 'rgba(6, 8, 14, 0.55)'
     ctx.fill()
     ctx.beginPath()
-    ctx.arc(x - shadowDir * r * 0.12 * relief, y - r * 0.08, r, 0, Math.PI * 2)
+    ctx.arc(x - shadowDir * r * 0.08 * relief, y - r * 0.1, r, 0, Math.PI * 2)
     ctx.strokeStyle = lit
-      ? `rgba(255, 250, 240, ${0.18 + 0.4 * relief})`
-      : 'rgba(180, 190, 210, 0.18)'
-    ctx.lineWidth = Math.max(0.6, r * 0.22)
+      ? `rgba(255, 252, 244, ${0.55 + 0.35 * relief})`
+      : 'rgba(210, 218, 230, 0.28)'
+    ctx.lineWidth = Math.max(1, r * 0.14)
     ctx.stroke()
   }
 }
@@ -144,27 +148,21 @@ function drawMoon(
   ctx.restore()
 
   const waxing = isWaxing(elongation)
-  const sunX = waxing ? cx + radius * 0.45 : cx - radius * 0.45
-  const lit = ctx.createRadialGradient(sunX, cy - radius * 0.2, radius * 0.08, cx, cy, radius * 1.25)
-  lit.addColorStop(0, '#fffdf6')
-  lit.addColorStop(0.42, '#f4ead4')
-  lit.addColorStop(1, '#e3d2ae')
+  const sunX = waxing ? cx + radius * 0.55 : cx - radius * 0.55
+  const lit = ctx.createRadialGradient(sunX, cy - radius * 0.22, radius * 0.2, cx, cy, radius * 1.15)
+  lit.addColorStop(0, '#fffdf8')
+  lit.addColorStop(0.55, '#f3e7d0')
+  lit.addColorStop(1, '#e6d5b4')
   ctx.save()
-  ctx.filter = `blur(${Math.max(1.2, radius * 0.018)}px)`
-  ctx.fillStyle = lit
   traceLit(ctx, cx, cy, radius, phaseAngle, elongation)
-  ctx.fill()
-  ctx.filter = 'none'
-  ctx.restore()
-
-  ctx.save()
-  traceLit(ctx, cx, cy, radius + 0.5, phaseAngle, elongation)
   ctx.clip()
+  ctx.fillStyle = lit
+  ctx.fillRect(cx - radius, cy - radius, radius * 2, radius * 2)
   paintSurface(ctx, cx, cy, radius, true, elongation)
 
-  const limb = ctx.createRadialGradient(cx, cy, radius * 0.62, cx, cy, radius)
+  const limb = ctx.createRadialGradient(cx, cy, radius * 0.82, cx, cy, radius)
   limb.addColorStop(0, 'rgba(255,255,255,0)')
-  limb.addColorStop(1, 'rgba(255, 248, 230, 0.22)')
+  limb.addColorStop(1, 'rgba(255, 250, 236, 0.16)')
   ctx.fillStyle = limb
   ctx.fillRect(cx - radius, cy - radius, radius * 2, radius * 2)
   ctx.restore()
@@ -174,7 +172,7 @@ function drawMoon(
   ctx.beginPath()
   ctx.arc(cx, cy, radius, 0, Math.PI * 2)
   ctx.strokeStyle = `rgba(255, 250, 240, ${0.22 + illum * 0.28})`
-  ctx.lineWidth = Math.max(1.25, size * 0.004)
+  ctx.lineWidth = Math.max(1, size * 0.0016)
   ctx.stroke()
 
   ctx.restore()
@@ -190,9 +188,9 @@ export function MoonCanvas({ phaseAngle, elongation, southern, label }: Props) {
     if (!wrap || !canvas) return
 
     const paint = () => {
-      const css = Math.min(wrap.clientWidth, 560)
-      const dpr = Math.min(window.devicePixelRatio || 1, 2.5)
-      const px = Math.max(240, Math.round(css * dpr))
+      const css = Math.max(1, Math.round(Math.min(wrap.clientWidth, 560)))
+      const dpr = Math.min(window.devicePixelRatio || 1, 3)
+      const px = Math.max(1, Math.round(css * dpr))
       canvas.width = px
       canvas.height = px
       canvas.style.width = `${css}px`

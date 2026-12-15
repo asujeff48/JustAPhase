@@ -16,7 +16,7 @@ export function MoonGlyph({
   southern = false,
   className,
 }: Props) {
-  const d = litPath(phaseAngle, elongation, 12, 12, 9.4)
+  const d = litPath(phaseAngle, elongation, 12, 12, 10)
   return (
     <svg
       className={className}
@@ -25,10 +25,12 @@ export function MoonGlyph({
       viewBox="0 0 24 24"
       aria-hidden="true"
       focusable="false"
+      shapeRendering="geometricPrecision"
     >
       <g transform={southern ? 'rotate(180 12 12)' : undefined}>
-        <circle cx="12" cy="12" r="9.6" fill="#1b2434" stroke="rgba(215,224,239,0.4)" strokeWidth="0.7" />
-        <path d={d} fill="#f4efe2" />
+        <circle cx="12" cy="12" r="10.45" fill="none" stroke="rgba(215,224,239,0.55)" strokeWidth="0.9" />
+        <circle cx="12" cy="12" r="10" fill="#1b2434" />
+        <path d={d} fill="#f6f1e6" />
       </g>
     </svg>
   )
