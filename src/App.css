@@ -184,6 +184,8 @@ button {
 .moon-canvas-wrap canvas {
   display: block;
   max-width: 100%;
+  /* Bitmap matches CSS size × devicePixelRatio, so the browser should not rescale it. */
+  image-rendering: auto;
 }
 
 .orient {
